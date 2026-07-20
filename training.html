@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C1 Review Quest | Teacher Debs' Classes</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=League+Spartan:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f7f1ff;
+      --panel: rgba(255,255,255,0.9);
+      --text: #1d1630;
+      --muted: #746b92;
+      --purple: #8f6bff;
+      --purple-dark: #6c4bf4;
+      --blue: #bde9ff;
+      --yellow: #fff27a;
+      --pink: #ff9be6;
+      --green: #b8ffd9;
+      --green-deep: #17b877;
+      --red: #ff6b6b;
+      --line: rgba(29,22,48,0.14);
+      --shadow: 0 16px 42px rgba(80,55,160,0.16);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 22px;
+      font-family: "Poppins", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(189,233,255,.85), transparent 32%),
+        radial-gradient(circle at 80% 10%, rgba(255,155,230,.55), transparent 28%),
+        radial-gradient(circle at 50% 95%, rgba(255,242,122,.45), transparent 32%),
+        var(--bg);
+    }
+
+    .page { width: min(1080px, 100%); margin: 0 auto; }
+
+    /* ---------- window / hero ---------- */
+    .window {
+      border: 2px solid #111;
+      border-radius: 18px 18px 10px 10px;
+      overflow: hidden;
+      background: rgba(255,255,255,.8);
+      box-shadow: 8px 8px 0 #111;
+      margin-bottom: 22px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; border-bottom: 2px solid #111;
+      background: linear-gradient(90deg, #dcd1ff, #bde9ff);
+    }
+    .brand {
+      font-family: "League Spartan", sans-serif; font-weight: 800;
+      text-transform: uppercase; font-size: clamp(1rem, 2vw, 1.35rem); letter-spacing: .02em;
+    }
+    .buttons { display: flex; gap: 8px; }
+    .buttons span {
+      width: 30px; height: 30px; border: 2px solid #111; display: grid;
+      place-items: center; background: var(--pink); font-weight: 800;
+    }
+    .hero { padding: clamp(26px, 5vw, 54px) clamp(20px, 5vw, 56px); background: rgba(255,255,255,.66); }
+    .eyebrow {
+      display: inline-flex; padding: 8px 12px; border: 2px solid #111; background: var(--yellow);
+      border-radius: 999px; box-shadow: 4px 4px 0 #111; font-size: .78rem; font-weight: 800;
+      text-transform: uppercase; margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0; font-family: "League Spartan", sans-serif;
+      font-size: clamp(2.6rem, 7vw, 5.4rem); line-height: .88;
+      text-transform: uppercase; letter-spacing: -.045em;
+    }
+    .subtitle { margin-top: 18px; max-width: 720px; color: var(--muted); line-height: 1.6; font-size: clamp(.98rem, 2vw, 1.12rem); }
+    .subtitle b { color: var(--purple-dark); }
+
+    /* ---------- HUD ---------- */
+    .hud {
+      position: sticky; top: 10px; z-index: 40;
+      border: 2px solid #111; border-radius: 18px; background: rgba(255,255,255,.94);
+      box-shadow: 6px 6px 0 #111; padding: 14px 18px; margin-bottom: 22px;
+      backdrop-filter: blur(4px);
+    }
+    .hud-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+    .stat { display: flex; align-items: baseline; gap: 6px; font-weight: 800; }
+    .stat small { font-size: .72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .stat b { font-family: "League Spartan", sans-serif; font-size: 1.5rem; }
+    .badges-hud { display: flex; gap: 6px; margin-left: auto; }
+    .badges-hud .b {
+      width: 34px; height: 34px; border: 2px solid #111; border-radius: 10px; display: grid;
+      place-items: center; font-size: 1.1rem; background: #efe7ff; filter: grayscale(1) opacity(.35);
+    }
+    .badges-hud .b.earned { filter: none; background: var(--green); animation: pop .4s ease; }
+    .bar-wrap { margin-top: 12px; height: 16px; border: 2px solid #111; border-radius: 999px; background: #fff; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--purple), var(--pink)); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+    .hud-reset {
+      border: 2px solid #111; background: #fff; border-radius: 10px; padding: 7px 11px;
+      font-family: inherit; font-weight: 800; font-size: .78rem; cursor: pointer; box-shadow: 3px 3px 0 #111;
+    }
+    .hud-reset:hover { transform: translate(2px,2px); box-shadow: 1px 1px 0 #111; }
+
+    /* ---------- level map ---------- */
+    .map-title {
+      font-family: "League Spartan", sans-serif; text-transform: uppercase; font-size: 1.15rem;
+      letter-spacing: .04em; margin: 6px 4px 12px; color: var(--purple-dark);
+    }
+    .map { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+    .map-card {
+      border: 2px solid #111; border-radius: 18px; padding: 16px 14px; background: var(--panel);
+      box-shadow: 5px 5px 0 #111; cursor: pointer; text-align: left; font-family: inherit;
+      transition: .16s ease; position: relative; color: var(--text);
+    }
+    .map-card:hover { transform: translate(2px,2px); box-shadow: 3px 3px 0 #111; }
+    .map-card:nth-child(1) { background: #efe7ff; }
+    .map-card:nth-child(2) { background: #e5f7ff; }
+    .map-card:nth-child(3) { background: #fff8c8; }
+    .map-card:nth-child(4) { background: #ffe2f6; }
+    .map-card .lvl-emoji { font-size: 1.7rem; }
+    .map-card .lvl-tag { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .map-card .lvl-name { font-family: "League Spartan", sans-serif; text-transform: uppercase; font-size: 1.02rem; line-height: 1; margin: 4px 0 8px; }
+    .map-card .lvl-state { font-size: .76rem; font-weight: 700; color: var(--purple-dark); }
+    .map-card.locked { filter: grayscale(.6) opacity(.6); cursor: not-allowed; }
+    .map-card.locked:hover { transform: none; box-shadow: 5px 5px 0 #111; }
+    .map-card.done { outline: 3px solid var(--green-deep); outline-offset: 2px; }
+    .map-card .corner { position: absolute; top: 10px; right: 12px; font-size: 1.1rem; }
+
+    /* ---------- level panels ---------- */
+    .level {
+      border: 2px solid #111; border-radius: var(--radius); background: var(--panel);
+      box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; scroll-margin-top: 130px;
+    }
+    .level-head {
+      padding: 20px 22px; border-bottom: 2px solid #111; display: flex; align-items: center; gap: 14px;
+    }
+    .level:nth-of-type(1) .level-head { background: #efe7ff; }
+    .level:nth-of-type(2) .level-head { background: #e5f7ff; }
+    .level:nth-of-type(3) .level-head { background: #fff8c8; }
+    .level:nth-of-type(4) .level-head { background: #ffe2f6; }
+    .level-head .big-emoji { font-size: 2rem; }
+    .level-head h2 { margin: 0; font-family: "League Spartan", sans-serif; text-transform: uppercase; font-size: clamp(1.3rem, 3vw, 1.9rem); line-height: 1; }
+    .level-head .lh-sub { color: var(--muted); font-size: .85rem; font-weight: 600; margin-top: 3px; }
+    .level-head .lh-xp { margin-left: auto; text-align: right; font-weight: 800; white-space: nowrap; }
+    .level-head .lh-xp small { display: block; font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .level-body { padding: 18px 22px 24px; }
+    .lock-note {
+      display: none; padding: 26px 22px; text-align: center; color: var(--muted); font-weight: 700;
+    }
+    .level.locked .level-body { display: none; }
+    .level.locked .lock-note { display: block; }
+
+    .intro {
+      border: 1.5px dashed var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 20px;
+      background: rgba(255,255,255,.6); font-size: .92rem; line-height: 1.55; color: var(--text);
+    }
+    .intro b { color: var(--purple-dark); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .chip { border: 1.5px solid #111; border-radius: 999px; padding: 4px 10px; font-size: .74rem; font-weight: 700; background: #fff; }
+
+    /* ---------- task cards ---------- */
+    .task {
+      border: 2px solid #111; border-radius: 18px; padding: 16px 16px 18px; margin-bottom: 16px;
+      background: #fff; box-shadow: 4px 4px 0 rgba(17,17,17,.9);
+    }
+    .task-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .task-type {
+      font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+      border: 1.5px solid #111; border-radius: 999px; padding: 3px 9px; background: var(--yellow);
+    }
+    .task-type.listen { background: var(--blue); }
+    .task-type.write { background: var(--pink); }
+    .task-xp { font-size: .72rem; font-weight: 800; color: var(--muted); margin-left: auto; }
+    .ctx {
+      border-left: 4px solid var(--purple); background: #f4efff; border-radius: 0 12px 12px 0;
+      padding: 9px 12px; font-size: .86rem; line-height: 1.5; margin-bottom: 12px; color: #43356b;
+    }
+    .ctx .who { font-weight: 800; }
+    .q { font-weight: 700; line-height: 1.45; margin-bottom: 12px; }
+    .q .blank { color: var(--purple-dark); font-weight: 800; }
+
+    .options { display: grid; gap: 8px; }
+    .opt {
+      display: flex; gap: 10px; align-items: flex-start; border: 2px solid #111; border-radius: 13px;
+      padding: 11px 13px; background: #fff; cursor: pointer; font-family: inherit; text-align: left;
+      font-size: .92rem; line-height: 1.4; transition: .12s ease; width: 100%; color: var(--text);
+    }
+    .opt:hover:not(:disabled) { background: #faf7ff; transform: translateX(2px); }
+    .opt .key {
+      flex: 0 0 auto; width: 24px; height: 24px; border: 1.5px solid #111; border-radius: 7px;
+      display: grid; place-items: center; font-weight: 800; font-size: .8rem; background: #efe7ff;
+    }
+    .opt.correct { background: #d6ffe9; border-color: var(--green-deep); }
+    .opt.correct .key { background: var(--green-deep); color: #fff; }
+    .opt.wrong { background: #ffe0e0; border-color: var(--red); }
+    .opt.wrong .key { background: var(--red); color: #fff; }
+    .opt:disabled { cursor: default; }
+
+    .feedback {
+      display: none; margin-top: 12px; border-radius: 12px; padding: 11px 13px; font-size: .86rem; line-height: 1.5;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #d6ffe9; border: 1.5px solid var(--green-deep); }
+    .feedback.no { background: #fff0d6; border: 1.5px solid #e0a52e; }
+    .feedback b { color: var(--purple-dark); }
+
+    /* listening */
+    .audio-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .audio-btn {
+      border: 2px solid #111; border-radius: 12px; padding: 10px 15px; font-family: inherit; font-weight: 800;
+      cursor: pointer; box-shadow: 3px 3px 0 #111; font-size: .88rem; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .audio-btn.play { background: var(--blue); }
+    .audio-btn.slow { background: #fff; }
+    .audio-btn.script { background: var(--yellow); }
+    .audio-btn:hover { transform: translate(2px,2px); box-shadow: 1px 1px 0 #111; }
+    .audio-btn.playing { background: var(--green); }
+    .transcript {
+      display: none; margin-bottom: 12px; border: 1.5px dashed var(--line); border-radius: 12px;
+      padding: 10px 13px; font-size: .86rem; line-height: 1.55; background: #fffef4; font-style: italic;
+    }
+    .transcript.show { display: block; }
+    .transcript::before { content: "🎧 Transcript — "; font-style: normal; font-weight: 800; color: var(--muted); }
+
+    /* writing */
+    .writing-area {
+      width: 100%; min-height: 120px; border: 2px solid #111; border-radius: 13px; padding: 12px 14px;
+      font-family: inherit; font-size: .93rem; line-height: 1.5; resize: vertical; background: #fff;
+    }
+    .writing-area:focus { outline: 3px solid var(--purple); outline-offset: 1px; }
+    .wc { font-size: .74rem; color: var(--muted); font-weight: 700; margin-top: 6px; text-align: right; }
+    .rubric-title { font-weight: 800; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: var(--purple-dark); margin: 14px 0 8px; }
+    .rubric { display: grid; gap: 7px; }
+    .rubric label {
+      display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--line); border-radius: 11px;
+      padding: 9px 11px; font-size: .86rem; line-height: 1.4; cursor: pointer; background: rgba(255,255,255,.7);
+    }
+    .rubric label:hover { background: #faf7ff; }
+    .rubric input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--green-deep); cursor: pointer; }
+    .rubric label.checked { background: #d6ffe9; border-color: var(--green-deep); }
+    .model {
+      display: none; margin-top: 12px; border: 2px solid #111; border-radius: 13px; padding: 12px 14px;
+      background: #f4efff; font-size: .9rem; line-height: 1.6;
+    }
+    .model.show { display: block; }
+    .model .ml { font-weight: 800; text-transform: uppercase; font-size: .72rem; letter-spacing: .04em; color: var(--purple-dark); margin-bottom: 6px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .mini-btn {
+      border: 2px solid #111; border-radius: 11px; padding: 9px 13px; font-family: inherit; font-weight: 800;
+      cursor: pointer; box-shadow: 3px 3px 0 #111; font-size: .82rem; background: #fff;
+    }
+    .mini-btn.primary { background: var(--purple); color: #fff; }
+    .mini-btn:hover { transform: translate(2px,2px); box-shadow: 1px 1px 0 #111; }
+
+    .level-done-banner {
+      display: none; margin-top: 8px; border: 2px solid var(--green-deep); border-radius: 16px;
+      padding: 14px 16px; background: #d6ffe9; font-weight: 800; text-align: center;
+    }
+    .level-done-banner.show { display: block; animation: pop .4s ease; }
+
+    /* ---------- final certificate ---------- */
+    .cert {
+      display: none; border: 3px solid #111; border-radius: 24px; padding: 34px 26px; text-align: center;
+      background: repeating-linear-gradient(135deg, #fffefb, #fffefb 22px, #f6f0ff 22px, #f6f0ff 44px);
+      box-shadow: 10px 10px 0 #111; margin-bottom: 24px;
+    }
+    .cert.show { display: block; animation: pop .5s ease; }
+    .cert .seal { font-size: 3rem; }
+    .cert h2 { font-family: "League Spartan", sans-serif; text-transform: uppercase; font-size: clamp(1.6rem, 5vw, 2.6rem); margin: 6px 0; }
+    .cert .rank { display: inline-block; border: 2px solid #111; border-radius: 999px; padding: 8px 18px; background: var(--yellow); font-weight: 800; margin: 8px 0; box-shadow: 4px 4px 0 #111; }
+    .cert p { color: var(--muted); max-width: 560px; margin: 12px auto; line-height: 1.6; }
+    .cert .cert-badges { font-size: 1.8rem; letter-spacing: 8px; margin: 10px 0; }
+
+    /* ---------- toast + footer ---------- */
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(140px);
+      background: #111; color: #fff; padding: 12px 18px; border-radius: 999px; font-weight: 800;
+      transition: .28s cubic-bezier(.2,.9,.3,1.3); z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.3);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .footer {
+      border: 2px solid #111; border-radius: 22px; padding: 20px 22px; background: rgba(255,255,255,.72);
+      box-shadow: 6px 6px 0 #111; margin-bottom: 20px;
+    }
+    .footer h3 { margin: 0 0 8px; font-family: "League Spartan", sans-serif; text-transform: uppercase; font-size: 1.3rem; }
+    .footer ol { margin: 0; padding-left: 20px; color: var(--muted); line-height: 1.75; font-weight: 600; font-size: .9rem; }
+
+    @keyframes pop { 0% { transform: scale(.85); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+    @media (max-width: 820px) {
+      .map { grid-template-columns: repeat(2, 1fr); }
+      .badges-hud { margin-left: 0; }
+    }
+    @media (max-width: 620px) {
+      body { padding: 12px; }
+      .window { box-shadow: 4px 4px 0 #111; }
+      .hero { padding: 22px 16px; }
+      .hud { padding: 12px 13px; }
+      .stat b { font-size: 1.25rem; }
+      .level-body { padding: 14px 14px 18px; }
+      .level-head { padding: 14px 14px; gap: 10px; }
+      .task { padding: 13px 13px 15px; }
+      .opt { font-size: .88rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+
+    <section class="window">
+      <div class="topbar">
+        <div class="brand">Teacher Debs' Classes</div>
+        <div class="buttons"><span>–</span><span>□</span><span>×</span></div>
+      </div>
+      <div class="hero">
+        <div class="eyebrow">Level C1 · Gamified Course Review</div>
+        <h1>C1 Review Quest</h1>
+        <p class="subtitle">
+          A four-level challenge that reviews <b>everything we saw in class</b> — phrasal verbs, the
+          <i>Adolescence</i> lesson, everyday dilemmas and perception language — and puts it to work
+          where you actually use English: <b>Instagram, WhatsApp, comment sections and forums</b>.
+          Expect <b>active listening</b>, <b>multiple-choice</b> and <b>open writing</b> tasks. Beat a level to unlock the next. 🎮
+        </p>
+      </div>
+    </section>
+
+    <!-- HUD -->
+    <section class="hud">
+      <div class="hud-row">
+        <div class="stat"><b id="xpVal">0</b><small>XP</small></div>
+        <div class="stat"><b id="lvlVal">1</b><small>/ 4 levels</small></div>
+        <div class="stat"><b id="streakVal">0</b><small>🔥 streak</small></div>
+        <div class="badges-hud" id="badgesHud"></div>
+        <button class="hud-reset" id="resetBtn">Reset progress</button>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
+    </section>
+
+    <div class="map-title">🗺️ Choose your level</div>
+    <section class="map" id="map"></section>
+
+    <section class="cert" id="cert">
+      <div class="seal">🏆</div>
+      <h2>Quest Complete!</h2>
+      <div class="rank" id="certRank">Rank: C1 Communicator</div>
+      <div class="cert-badges" id="certBadges"></div>
+      <p id="certText"></p>
+    </section>
+
+    <section id="levels"></section>
+
+    <section class="footer">
+      <h3>How the quest works</h3>
+      <ol>
+        <li><b>Multiple-choice</b> and <b>listening</b> tasks are graded instantly — read the explanation after each one.</li>
+        <li><b>Listening</b> tasks use your device voice. Press ▶ Play (or 🐢 Slower); the transcript is there if you need it.</li>
+        <li><b>Writing</b> tasks are self-graded: write your answer, tick each rubric point you truly met, then compare with the model.</li>
+        <li>Earn <b>60% of a level's XP</b> to win its badge and unlock the next level. Finish all four for your C1 certificate.</li>
+        <li>Progress saves automatically in this browser. This training reviews Classes 1–4 with Teacher Debs. 💜</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <script>
+  /* =====================================================================
+     CONTENT — reviews Classes 1–4, C1 level, applied to online contexts
+     ===================================================================== */
+  const LEVELS = [
+    {
+      id: "l1", emoji: "📺", tag: "Level 1", badge: "📺",
+      name: "Binge & Comment",
+      sub: "Phrasal verbs in real conversations (Class 1)",
+      intro: "You live in the comment section. Time to react to series the way natives do — with <b>phrasal verbs</b>. Review target language:",
+      chips: ["catch up on","give up on","look forward to","come out","end up","find out","figure out","switch over","binge-watch"],
+      tasks: [
+        { type: "mc",
+          ctx: { who: "Instagram Story reply", text: "A friend posts a poll: “Are you caught up before the finale?? 👀”" },
+          q: 'Ugh, I\'ve been slammed — I still need to <span class="blank">______</span> the last three episodes before the finale drops tonight.',
+          options: ["catch up on","switch over","give up on","come out"], answer: 0,
+          explain: "<b>catch up on</b> = watch the episodes you missed so you\'re up to date. “Switch over” = change channel; “give up on” = quit; “come out” = be released." },
+        { type: "mc",
+          ctx: { who: "YouTube comment", text: "Under a review video: “Honestly I nearly gave up on it after S2, but I\'m so glad I stuck with it.”" },
+          q: 'What does <span class="blank">gave up on</span> mean here?',
+          options: ["Stopped watching because they lost interest","Recommended it to everyone","Finished it in one weekend","Missed a couple of episodes"], answer: 0,
+          explain: "<b>give up on (a series)</b> = stop watching because you\'ve lost interest. The contrast word “but” + “stuck with it” confirms they almost quit." },
+        { type: "listen",
+          audio: "So, I only planned to watch one episode last night, right? But I ended up staying awake till 3 a.m. just to find out who the killer was. Zero regrets, honestly.",
+          lang: "en-US",
+          q: "According to the voice message, what actually happened?",
+          options: ["They watched one episode and went to sleep","They binge-watched to find out the killer\'s identity","They gave up because the plot was confusing","They\'re still looking forward to starting it"], answer: 1,
+          explain: "Key phrasal verbs: <b>ended up</b> (staying awake) + <b>find out</b> (who the killer was). “Ended up + -ing” = an unplanned result." },
+        { type: "listen",
+          audio: "Wait, did you hear the spin-off finally comes out next Friday? I've been looking forward to this for literally two years. I am not switching over to anything else that night.",
+          lang: "en-GB",
+          q: "When does the spin-off become available?",
+          options: ["It already came out","Next Friday","In two years","It got cancelled"], answer: 1,
+          explain: "<b>come out</b> = be released. “Next Friday” is the release date; the “two years” is how long they\'ve been <b>looking forward to</b> it." },
+        { type: "write",
+          ctx: { who: "Instagram caption to reply to", text: "A creator posts: “Should I keep going with this series or drop it? 😩 Season 3 is really dragging…”" },
+          q: "Write a reply comment (40–70 words) giving your honest take. Sound like a real comment.",
+          rubric: [
+            "I used at least THREE phrasal verbs from this level (e.g. give up on, catch up on, end up, figure out, look forward to)",
+            "It sounds like a natural comment (casual tone, maybe an emoji)",
+            "I gave a clear recommendation with a reason",
+            "My phrasal verbs are grammatically correct (right particle + form)"
+          ],
+          model: "Don\'t give up on it just yet! 🙌 Season 3 dragged for me too, but I ended up flying through the last four episodes once things kicked off. If you\'ve already caught up this far, at least find out how the main arc ends — I promise you\'ll want to figure out that finale. I\'m low-key looking forward to seeing what you think!" }
+      ]
+    },
+
+    {
+      id: "l2", emoji: "⚖️", tag: "Level 2", badge: "⚖️",
+      name: "The Adolescence Debate",
+      sub: "Crime, opinion-giving & active listening (Class 2)",
+      intro: "The internet is arguing about Netflix\'s <i>Adolescence</i> again. Review the <b>crime vocabulary</b> and the <b>opinion / balancing</b> language, then hold your own in the thread.",
+      chips: ["be accused of","under suspicion","CCTV footage","evidence","to deny","disturbing","held responsible","whodunit","whydunit","come to terms with"],
+      tasks: [
+        { type: "listen",
+          audio: "What really got to me about episode one wasn't the crime itself. They film it almost in one take, so you literally can't look away, and by the time they show you the CCTV footage, you realise it was never really a whodunit — it's a whydunit.",
+          lang: "en-GB",
+          q: "According to the reviewer, why is the episode so unsettling?",
+          options: ["The one-continuous-shot style traps you inside the moment","The killer is never revealed at all","There is far too much fast action","It only cares about who committed the crime"], answer: 0,
+          explain: "The <b>one-take</b> filming (“almost in one take… can\'t look away”) is the reason. The reviewer also reframes the show as a <b>whydunit</b> (why it happened), not a <b>whodunit</b> (who did it)." },
+        { type: "mc",
+          ctx: { who: "Reddit thread", text: "Top comment: “Everyone keeps forgetting he was only 13 when he was ______ of murder.”" },
+          q: 'Choose the best word to complete the comment.',
+          options: ["accused","evidence","disturbing","denied"], answer: 0,
+          explain: "<b>to be accused of (something)</b> = to be said to have done something wrong or illegal. “Evidence” is a noun; “disturbing” is an adjective; “deny” needs a different structure." },
+        { type: "mc",
+          ctx: { who: "Comment reply", text: "Someone drops a hot take: “He\'s a monster, end of discussion.”" },
+          q: "Which reply balances the opinion best at C1 level?",
+          options: [
+            "No he isn\'t, you\'re wrong.",
+            "I can understand why you feel that way, but the episode seems more interested in why it happened than in simply condemning him.",
+            "Whatever, I don\'t even watch it.",
+            "He\'s a monster too, agreed."
+          ], answer: 1,
+          explain: "<b>“I can understand why…, but…”</b> is a classic balancing structure. It acknowledges the other view before adding nuance — exactly the register the lesson practised." },
+        { type: "mc",
+          ctx: { who: "Forum post", text: "A user writes: “Legally, a 13-year-old can still be ______ responsible for a crime.”" },
+          q: "Which word forms the correct collocation?",
+          options: ["held","made","taken","put"], answer: 0,
+          explain: "The fixed collocation is <b>to be held responsible</b> (for something). “Take responsibility” exists too, but the passive pattern needs <b>held</b>." },
+        { type: "write",
+          ctx: { who: "Discussion forum", text: "A hot take gets 200 upvotes: “Adolescence blames social media too much. The parents are 100% responsible, full stop.”" },
+          q: "Write a reply (60–90 words) giving a balanced opinion on who is responsible.",
+          rubric: [
+            "I used at least ONE opinion phrase (In my opinion… / What shocked me most was… / For me, the episode is more about…)",
+            "I used at least ONE balancing structure (I can understand why…, but… / On one hand…, on the other… / It\'s complicated because…)",
+            "I used at least TWO topic words (responsibility, held responsible, evidence, influence, whydunit, come to terms with…)",
+            "I took a clear but nuanced position — not a black-and-white one"
+          ],
+          model: "I can understand why you\'d put it all on the parents, but for me the episode is more about how many small things line up. On one hand, the family clearly missed warning signs; on the other, the show keeps pointing to the online world the boy disappeared into. It\'s complicated because responsibility isn\'t one person — it\'s a system. That\'s exactly why it works as a whydunit, not a whodunit." }
+      ]
+    },
+
+    {
+      id: "l3", emoji: "🤝", tag: "Level 3", badge: "🤝",
+      name: "The Group-Chat Dilemma",
+      sub: "Everyday dilemmas: decisions & advice (Class 3)",
+      intro: "Your friends bring their <b>dilemmas</b> straight to the group chat. Review the <b>collocations</b> and the <b>hedging expressions</b> that make advice sound thoughtful instead of bossy.",
+      chips: ["make a difficult decision","face the consequences","tell the truth","break someone\'s trust","take responsibility","regret a decision","It depends","If I had to choose…","I can understand both sides"],
+      tasks: [
+        { type: "mc",
+          ctx: { who: "WhatsApp", text: "A friend found a wallet stuffed with cash on the bus." },
+          q: 'You have to <span class="blank">______</span> the truth and hand it in — imagine how you\'d feel otherwise.',
+          options: ["tell","say","speak","talk"], answer: 0,
+          explain: "The collocation is <b>tell the truth</b>. “Say the truth” is a very common error; we <i>say</i> words but we <i>tell</i> the truth / a lie / a story." },
+        { type: "listen",
+          audio: "Okay, so here's my dilemma. My best friend asked me to keep a secret, but honestly, if I stay quiet, I feel like I'm breaking someone else's trust. I really don't know — that's a genuinely tough one for me.",
+          lang: "en-US",
+          q: "What exactly is the speaker\'s dilemma?",
+          options: ["Keeping a secret vs. breaking another person\'s trust","Whether to lend a friend money","Whether to tell a small white lie","Whether to end a friendship for good"], answer: 0,
+          explain: "Two values collide: <b>keep a secret</b> (loyalty to the friend) vs. <b>break someone\'s trust</b> (harming a third person). That clash is the definition of a <b>dilemma</b>." },
+        { type: "mc",
+          ctx: { who: "WhatsApp group", text: "A friend asks for advice and you\'re genuinely torn." },
+          q: "Which reply sounds the most natural and C1?",
+          options: [
+            "The answer is obvious, just do it.",
+            "Honestly it depends — if I had to choose, I\'d probably speak up, but I can understand both sides.",
+            "I don\'t really care tbh.",
+            "Do whatever, not my problem."
+          ], answer: 1,
+          explain: "It stacks three lesson expressions — <b>It depends</b>, <b>If I had to choose</b>, <b>I can understand both sides</b> — which soften the advice and sound mature and balanced." },
+        { type: "mc",
+          ctx: { who: "Comment on a story", text: "“She still ______ that decision years later — she wishes she\'d stayed.”" },
+          q: "Which word fits best?",
+          options: ["regrets","trusts","risks","compromises"], answer: 0,
+          explain: "<b>regret a decision</b> = wish you had chosen differently (“she wishes she\'d stayed”). Note the nuance: <i>guilt</i> = feeling you did something wrong; <i>regret</i> = wishing you\'d chosen another path." },
+        { type: "write",
+          ctx: { who: "WhatsApp", text: "A close friend messages the group: “I just found out my coworker is taking credit for my ideas in meetings. Do I stay quiet or go to the boss? 😞”" },
+          q: "Write your reply (50–80 words). Warm, supportive, but give real advice.",
+          rubric: [
+            "I used at least TWO collocations (take responsibility, face the consequences, tell the truth, break someone\'s trust, give someone a second chance…)",
+            "I used at least TWO expressions (It depends / That\'s a tough one / If I had to choose / I can understand both sides / I\'d rather…)",
+            "I offered concrete advice with a reason",
+            "The tone is warm and supportive, like a real WhatsApp reply"
+          ],
+          model: "Oof, that\'s a tough one 😞 It depends how brave you\'re feeling, but if I had to choose, I\'d talk to them privately first and tell the truth about how it made you feel — give them one chance to take responsibility. If it happens again, then go to your boss with examples. I can understand both sides, but staying quiet just teaches them they can keep doing it. You\'ve got this 💪" }
+      ]
+    },
+
+    {
+      id: "l4", emoji: "🧠", tag: "Level 4", badge: "🧠",
+      name: "Read Between the Lines",
+      sub: "Perception language + relative clauses (Class 4)",
+      intro: "Final boss. Online, people <b>turn impressions into conclusions</b> in seconds. Review <b>perception verbs</b> (come across as, be perceived as) and <b>relative clauses</b> + <b>concessive connectors</b> to write like someone who sees past the first impression.",
+      chips: ["come across as","be perceived as","be interpreted as","people who are…","someone who…","while","even though","whereas","confidence ≠ competence"],
+      tasks: [
+        { type: "mc",
+          ctx: { who: "Instagram caption", text: "An introvert posts about being misjudged at work." },
+          q: 'People who are quiet often <span class="blank">______</span> as cold, when really they\'re just observing.',
+          options: ["come across","look at","see","watch"], answer: 0,
+          explain: "<b>come across as (+ adjective)</b> = give a certain impression. Synonyms from the lesson: <i>be perceived as</i>, <i>be seen as</i>, <i>be interpreted as</i>." },
+        { type: "mc",
+          ctx: { who: "Rewrite challenge", text: "Combine into one nuanced C1 sentence: “She\'s very confident in meetings.” + “Her ideas aren\'t always deep.”" },
+          q: "Which version is the most C1 and best connected?",
+          options: [
+            "She\'s confident and her ideas aren\'t deep.",
+            "While she comes across as confident in meetings, her ideas aren\'t always especially deep.",
+            "She\'s confident because her ideas aren\'t deep.",
+            "She\'s confident so her ideas aren\'t deep."
+          ], answer: 1,
+          explain: "<b>While…</b> is a concessive connector (contrast), and <b>comes across as</b> adds perception nuance. “Because/so” wrongly imply cause and effect." },
+        { type: "listen",
+          audio: "Everyone online calls him arrogant, but if you actually watch his interviews, what people read as arrogance is basically just social discomfort. He's not cocky — he's uncomfortable, and there's a difference.",
+          lang: "en-US",
+          q: "What is the speaker\'s real point?",
+          options: ["He is genuinely arrogant","What looks like arrogance is actually discomfort","He gives terrible interviews","People online understand him perfectly"], answer: 1,
+          explain: "Classic perception reframing from the lesson: <b>“What people interpret as X may actually be Y.”</b> Here, X = arrogance, Y = social discomfort." },
+        { type: "write",
+          ctx: { who: "Comment section", text: "Under a viral video, a blunt comment reads: “This guy is so fake and full of himself.”" },
+          q: "Rewrite it (35–60 words) as a nuanced C1 comment that questions the snap judgement.",
+          rubric: [
+            "I used at least ONE perception structure (come across as / be perceived as / what people interpret as X may be Y)",
+            "I used at least ONE relative clause (someone who… / people who are…)",
+            "I used at least ONE concessive connector (while / even though / whereas)",
+            "I actually reframed the judgement instead of just insulting back"
+          ],
+          model: "I get why he comes across as fake, but people who are performing under that much pressure often look rehearsed even when they\'re sincere. While the confidence reads as ego, it might just be someone who\'s learned to mask nerves on camera. First impressions online are fast — they\'re rarely the full story." },
+        { type: "write",
+          ctx: { who: "Instagram caption — FINAL BOSS", text: "Theme: “First impressions lie.” Pick one personality type that gets misunderstood online (the quiet one, the over-confident one, the person who takes ages to reply…)." },
+          q: "Write an Instagram caption (60–90 words) analysing that misunderstood type. Make it land.",
+          rubric: [
+            "I used at least TWO perception structures (come across as, be perceived as, be interpreted as, what people read as…)",
+            "I used at least TWO relative clauses (people who…, someone who…)",
+            "I used at least ONE concessive connector (while / even though / whereas)",
+            "It has a clear insight or ‘punchline\' line",
+            "It reads like a real caption (a hook, then a reflection)"
+          ],
+          model: "The quiet one at the party isn\'t bored — they\'re paying attention. 🧠\n\nPeople who take their time to reply often get read as cold or uninterested, when really they\'re the ones who actually think before they speak. While a fast, loud presence comes across as confident, someone who observes first is usually the person who understands the room best. We keep mistaking volume for value. Slow isn\'t weak. #firstimpressionslie" }
+      ]
+    }
+  ];
+
+  /* =====================================================================
+     ENGINE
+     ===================================================================== */
+  const XP = { mc: 20, listen: 25, crit: 15 };
+  const STORE = "debs-c1-review-quest-v1";
+
+  // build max xp per level + total
+  LEVELS.forEach(L => {
+    L.maxXp = L.tasks.reduce((s,t) => {
+      if (t.type === "mc") return s + XP.mc;
+      if (t.type === "listen") return s + XP.listen;
+      if (t.type === "write") return s + t.rubric.length * XP.crit;
+      return s;
+    }, 0);
+    L.passXp = Math.ceil(L.maxXp * 0.6);
+  });
+  const TOTAL_MAX = LEVELS.reduce((s,L) => s + L.maxXp, 0);
+
+  let state = load();
+  function blankState() {
+    const s = { tasks: {}, crit: {}, streak: 0 };
+    return s;
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE);
+      if (raw) return Object.assign(blankState(), JSON.parse(raw));
+    } catch (e) {}
+    return blankState();
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function taskKey(li, ti) { return li + "-" + ti; }
+
+  function levelXp(li) {
+    const L = LEVELS[li];
+    let xp = 0;
+    L.tasks.forEach((t, ti) => {
+      const k = taskKey(li, ti);
+      if (t.type === "write") {
+        (state.crit[k] || []).forEach(v => { if (v) xp += XP.crit; });
+      } else if (state.tasks[k] && state.tasks[k].correct) {
+        xp += (t.type === "listen" ? XP.listen : XP.mc);
+      }
+    });
+    return xp;
+  }
+  function totalXp() { return LEVELS.reduce((s,_,li) => s + levelXp(li), 0); }
+  function levelPassed(li) { return levelXp(li) >= LEVELS[li].passXp; }
+  function isUnlocked(li) { return li === 0 || levelPassed(li - 1); }
+
+  /* ---------- render level map ---------- */
+  const mapEl = document.getElementById("map");
+  function renderMap() {
+    mapEl.innerHTML = "";
+    LEVELS.forEach((L, li) => {
+      const unlocked = isUnlocked(li);
+      const passed = levelPassed(li);
+      const card = document.createElement("button");
+      card.className = "map-card" + (unlocked ? "" : " locked") + (passed ? " done" : "");
+      card.innerHTML = `
+        <div class="corner">${passed ? "✅" : (unlocked ? "" : "🔒")}</div>
+        <div class="lvl-emoji">${L.emoji}</div>
+        <div class="lvl-tag">${L.tag}</div>
+        <div class="lvl-name">${L.name}</div>
+        <div class="lvl-state">${passed ? "Badge earned!" : (unlocked ? levelXp(li)+" / "+L.maxXp+" XP" : "Locked")}</div>`;
+      if (unlocked) {
+        card.addEventListener("click", () => {
+          const target = document.getElementById("level-" + li);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      } else {
+        card.addEventListener("click", () => toast("Finish Level " + li + " to unlock this 🔒"));
+      }
+      mapEl.appendChild(card);
+    });
+  }
+
+  /* ---------- render HUD ---------- */
+  function renderHud() {
+    const xp = totalXp();
+    document.getElementById("xpVal").textContent = xp;
+    const passedCount = LEVELS.filter((_,li) => levelPassed(li)).length;
+    document.getElementById("lvlVal").textContent = passedCount;
+    document.getElementById("streakVal").textContent = state.streak || 0;
+    document.getElementById("barFill").style.width = Math.round((xp / TOTAL_MAX) * 100) + "%";
+    const hud = document.getElementById("badgesHud");
+    hud.innerHTML = "";
+    LEVELS.forEach((L, li) => {
+      const b = document.createElement("div");
+      b.className = "b" + (levelPassed(li) ? " earned" : "");
+      b.textContent = L.badge;
+      b.title = L.name + (levelPassed(li) ? " — badge earned" : "");
+      hud.appendChild(b);
+    });
+    // certificate
+    const allDone = LEVELS.every((_,li) => levelPassed(li));
+    const cert = document.getElementById("cert");
+    if (allDone) {
+      cert.classList.add("show");
+      document.getElementById("certBadges").textContent = LEVELS.map(L => L.badge).join(" ");
+      const pct = Math.round((xp / TOTAL_MAX) * 100);
+      let rank = "C1 Communicator";
+      if (pct >= 95) rank = "C1+ Native-Coded 🌟";
+      else if (pct >= 80) rank = "C1 Communicator";
+      else rank = "C1 In Progress";
+      document.getElementById("certRank").textContent = "Rank: " + rank;
+      document.getElementById("certText").textContent =
+        "You reviewed all four classes — phrasal verbs, the Adolescence lesson, everyday dilemmas and perception language — and applied them to real online conversation. Final score: " + xp + " / " + TOTAL_MAX + " XP (" + pct + "%).";
+    } else {
+      cert.classList.remove("show");
+    }
+  }
+
+  /* ---------- render levels ---------- */
+  const levelsEl = document.getElementById("levels");
+  function renderLevels() {
+    levelsEl.innerHTML = "";
+    LEVELS.forEach((L, li) => {
+      const unlocked = isUnlocked(li);
+      const sec = document.createElement("section");
+      sec.className = "level" + (unlocked ? "" : " locked");
+      sec.id = "level-" + li;
+
+      const head = `
+        <div class="level-head">
+          <div class="big-emoji">${L.emoji}</div>
+          <div>
+            <h2>${L.name}</h2>
+            <div class="lh-sub">${L.sub}</div>
+          </div>
+          <div class="lh-xp"><span id="lxp-${li}">${levelXp(li)}</span>/${L.maxXp}<small>Level XP</small></div>
+        </div>`;
+
+      const lockNote = `<div class="lock-note">🔒 Locked — earn ${LEVELS[li-1] ? LEVELS[li-1].passXp : 0} XP in Level ${li} to unlock this level.</div>`;
+
+      let body = `<div class="level-body"><div class="intro">${L.intro}<div class="chips">${L.chips.map(c => `<span class="chip">${c}</span>`).join("")}</div></div>`;
+      L.tasks.forEach((t, ti) => { body += renderTask(L, li, t, ti); });
+      body += `<div class="level-done-banner" id="done-${li}">🎉 Level cleared! Badge ${L.badge} earned — next level unlocked.</div>`;
+      body += `</div>`;
+
+      sec.innerHTML = head + lockNote + body;
+      levelsEl.appendChild(sec);
+    });
+
+    // wire tasks
+    LEVELS.forEach((L, li) => L.tasks.forEach((t, ti) => wireTask(L, li, t, ti)));
+    LEVELS.forEach((_, li) => updateDoneBanner(li));
+  }
+
+  function renderTask(L, li, t, ti) {
+    const k = taskKey(li, ti);
+    const saved = state.tasks[k];
+    const ctx = t.ctx ? `<div class="ctx"><span class="who">${t.ctx.who}:</span> ${t.ctx.text}</div>` : "";
+
+    if (t.type === "mc" || t.type === "listen") {
+      const typeLabel = t.type === "listen"
+        ? `<span class="task-type listen">🎧 Active Listening</span>`
+        : `<span class="task-type">◉ Multiple Choice</span>`;
+      const xpLabel = `<span class="task-xp">+${t.type === "listen" ? XP.listen : XP.mc} XP</span>`;
+      const audio = t.type === "listen" ? `
+        <div class="audio-row" data-audio="${k}">
+          <button class="audio-btn play" data-act="play">▶ Play</button>
+          <button class="audio-btn slow" data-act="slow">🐢 Slower</button>
+          <button class="audio-btn script" data-act="script">📄 Transcript</button>
+        </div>
+        <div class="transcript" id="tr-${k}">${escapeHtml(t.audio)}</div>` : "";
+      const opts = t.options.map((o, oi) => {
+        let cls = "opt";
+        if (saved) {
+          if (oi === t.answer) cls += " correct";
+          else if (oi === saved.pick && saved.pick !== t.answer) cls += " wrong";
+        }
+        const key = String.fromCharCode(65 + oi);
+        return `<button class="${cls}" data-opt="${oi}" ${saved ? "disabled" : ""}><span class="key">${key}</span><span>${escapeHtml(o)}</span></button>`;
+      }).join("");
+      const fb = saved
+        ? `<div class="feedback show ${saved.correct ? "ok" : "no"}">${saved.correct ? "✅ Correct! " : "Not quite. "}${t.explain}</div>`
+        : `<div class="feedback" id="fb-${k}"></div>`;
+      return `<div class="task" data-task="${k}" data-type="${t.type}" data-answer="${t.answer}">
+        <div class="task-meta">${typeLabel}${xpLabel}</div>
+        ${ctx}${audio}
+        <div class="q">${t.q}</div>
+        <div class="options">${opts}</div>
+        ${fb}
+      </div>`;
+    }
+
+    // writing
+    const critState = state.crit[k] || [];
+    const rubric = t.rubric.map((r, ri) => {
+      const checked = critState[ri];
+      return `<label class="${checked ? "checked" : ""}"><input type="checkbox" data-crit="${ri}" ${checked ? "checked" : ""}><span>${escapeHtml(r)} <b style="color:var(--muted)">(+${XP.crit} XP)</b></span></label>`;
+    }).join("");
+    const savedText = (state.tasks[k] && state.tasks[k].text) || "";
+    return `<div class="task" data-task="${k}" data-type="write">
+      <div class="task-meta"><span class="task-type write">✍ Open Writing</span><span class="task-xp">+${t.rubric.length * XP.crit} XP</span></div>
+      ${ctx}
+      <div class="q">${t.q}</div>
+      <textarea class="writing-area" id="ta-${k}" placeholder="Type your answer here…">${escapeHtml(savedText)}</textarea>
+      <div class="wc"><span id="wc-${k}">0</span> words</div>
+      <div class="rubric-title">Self-check rubric — tick only what you really did</div>
+      <div class="rubric">${rubric}</div>
+      <div class="btn-row">
+        <button class="mini-btn primary" data-act="check">Check my answer ✓</button>
+        <button class="mini-btn" data-act="model">Show model answer 👀</button>
+      </div>
+      <div class="model" id="md-${k}"><div class="ml">Model answer (one strong option)</div>${escapeHtml(t.model).replace(/\n/g,"<br>")}</div>
+    </div>`;
+  }
+
+  function wireTask(L, li, t, ti) {
+    const k = taskKey(li, ti);
+    const el = document.querySelector(`.task[data-task="${k}"]`);
+    if (!el) return;
+
+    if (t.type === "mc" || t.type === "listen") {
+      // audio
+      if (t.type === "listen") {
+        const row = el.querySelector(".audio-row");
+        row.querySelector('[data-act="play"]').addEventListener("click", (e) => speak(t.audio, t.lang, 1, e.currentTarget));
+        row.querySelector('[data-act="slow"]').addEventListener("click", (e) => speak(t.audio, t.lang, 0.72, e.currentTarget));
+        row.querySelector('[data-act="script"]').addEventListener("click", () => {
+          document.getElementById("tr-" + k).classList.toggle("show");
+        });
+      }
+      if (state.tasks[k]) return; // already answered
+      el.querySelectorAll(".opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pick = +btn.dataset.opt;
+          const correct = pick === t.answer;
+          state.tasks[k] = { pick, correct };
+          state.streak = correct ? (state.streak || 0) + 1 : 0;
+          save();
+          // reflect UI
+          el.querySelectorAll(".opt").forEach((b, oi) => {
+            b.disabled = true;
+            if (oi === t.answer) b.classList.add("correct");
+            else if (oi === pick) b.classList.add("wrong");
+          });
+          const fb = el.querySelector(".feedback");
+          fb.classList.add("show", correct ? "ok" : "no");
+          fb.innerHTML = (correct ? "✅ Correct! " : "Not quite. ") + t.explain;
+          const gained = t.type === "listen" ? XP.listen : XP.mc;
+          if (correct) toast("+" + gained + " XP" + (state.streak > 1 ? "  🔥 " + state.streak + " streak" : ""));
+          else toast("Streak reset — keep going!");
+          refresh();
+        });
+      });
+    } else {
+      // writing
+      const ta = document.getElementById("ta-" + k);
+      const wc = document.getElementById("wc-" + k);
+      const countWords = () => {
+        const n = (ta.value.trim().match(/\S+/g) || []).length;
+        wc.textContent = n;
+      };
+      countWords();
+      ta.addEventListener("input", () => {
+        countWords();
+        if (!state.tasks[k]) state.tasks[k] = {};
+        state.tasks[k].text = ta.value;
+        save();
+      });
+      el.querySelectorAll('input[data-crit]').forEach(cb => {
+        cb.addEventListener("change", () => {
+          const ri = +cb.dataset.crit;
+          if (!state.crit[k]) state.crit[k] = [];
+          state.crit[k][ri] = cb.checked;
+          cb.closest("label").classList.toggle("checked", cb.checked);
+          save();
+          if (cb.checked) toast("+" + XP.crit + " XP");
+          refresh();
+        });
+      });
+      el.querySelector('[data-act="model"]').addEventListener("click", () => {
+        document.getElementById("md-" + k).classList.toggle("show");
+      });
+      el.querySelector('[data-act="check"]').addEventListener("click", () => {
+        const n = (ta.value.trim().match(/\S+/g) || []).length;
+        if (n < 10) { toast("Write a bit more first ✍"); ta.focus(); return; }
+        toast("Now tick every rubric point you truly met 👇");
+        el.querySelector(".rubric").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+  }
+
+  /* ---------- speech (active listening) ---------- */
+  let voicesReady = false;
+  function loadVoices() { voicesReady = (speechSynthesis.getVoices() || []).length > 0; }
+  if ("speechSynthesis" in window) {
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  function pickVoice(lang) {
+    const vs = speechSynthesis.getVoices() || [];
+    return vs.find(v => v.lang === lang)
+        || vs.find(v => v.lang && v.lang.slice(0,2) === lang.slice(0,2))
+        || vs.find(v => v.lang && v.lang.startsWith("en"))
+        || null;
+  }
+  function speak(text, lang, rate, btn) {
+    if (!("speechSynthesis" in window)) {
+      toast("No audio here — use 📄 Transcript");
+      return;
+    }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang || "en-US";
+    u.rate = rate;
+    const v = pickVoice(u.lang);
+    if (v) u.voice = v;
+    if (btn) {
+      btn.classList.add("playing");
+      u.onend = u.onerror = () => btn.classList.remove("playing");
+    }
+    try { speechSynthesis.speak(u); }
+    catch (e) { toast("No audio here — use 📄 Transcript"); }
+  }
+
+  /* ---------- misc ---------- */
+  function updateDoneBanner(li) {
+    const banner = document.getElementById("done-" + li);
+    const lxp = document.getElementById("lxp-" + li);
+    if (lxp) lxp.textContent = levelXp(li);
+    if (banner) banner.classList.toggle("show", levelPassed(li));
+  }
+
+  let prevPassed = LEVELS.map((_,li) => levelPassed(li));
+  function refresh() {
+    // detect newly-passed level for a celebratory toast + unlock re-render
+    let unlockedNew = false;
+    LEVELS.forEach((_, li) => {
+      const nowPassed = levelPassed(li);
+      if (nowPassed && !prevPassed[li]) {
+        unlockedNew = true;
+        toast("🎉 " + LEVELS[li].name + " cleared! Badge " + LEVELS[li].badge + " earned");
+      }
+      prevPassed[li] = nowPassed;
+    });
+    renderHud();
+    renderMap();
+    LEVELS.forEach((_, li) => updateDoneBanner(li));
+    if (unlockedNew) {
+      // re-render to unlock the next level panel while preserving answers
+      renderLevels();
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+  }
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!confirm("Reset all progress, XP and badges? This can\'t be undone.")) return;
+    state = blankState();
+    save();
+    prevPassed = LEVELS.map(() => false);
+    renderLevels(); renderMap(); renderHud();
+    toast("Progress reset — fresh start!");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // boot
+  renderLevels();
+  renderMap();
+  renderHud();
+  </script>
+</body>
+</html>
